@@ -234,13 +234,66 @@ app.get('/notificacoes/:id_usuario', (req, res) => {
   });
 });
 
+
+// Cadastrar uma nova notificacao
+app.post('/notificacoes', (req, res) => {
+  const {
+    id_usuario,
+    tipo_notificacao,
+    titulo,
+    mensagem,
+    canal
+  } = req.body;
+
+  // Verificar os campos obrigatorios
+  if (!id_usuario || !tipo_notificacao || !titulo || !mensagem) {
+    return res.status(400).json({
+      erro: 'Preencha todos os campos obrigatorios'
+    });
+  }
+
+  const insertQuery = `
+    INSERT INTO notificacao_sistema
+    (id_usuario, tipo_notificacao, titulo, mensagem,
+     canal, status, opt_out_respeitado)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `;
+
+  const valores = [
+    id_usuario,
+    tipo_notificacao,
+    titulo,
+    mensagem,
+    canal || null,
+    'pendente',
+    null
+  ];
+
+  connection.query(insertQuery, valores, (err, result) => {
+    if (err) {
+      console.error(err);
+
+      return res.status(500).json({
+        erro: 'Erro ao cadastrar notificacao'
+      });
+    }
+
+    res.status(201).json({
+      mensagem: 'Notificacao cadastrada com sucesso!',
+      id_notificacao: result.insertId
+    });
+  });
+});
+
+
 app.put('/usuario/:id_usuario/onboarding', (req, res) => {
   const { id_usuario } = req.params;
 
-  connection.query(
-    'UPDATE clientes SET onboarding_concluido = TRUE WHERE id = ?',
-    [id_usuario],
-    (err, results) => {
+  //connection.query('UPDATE usuarios SET onboarding_concluido = TRUE WHERE id = ?', [id_usuario], (err, results) => {
+  connection.query(`UPDATE usuarios SET onboarding_concluido = TRUE WHERE id_usuario = ${id_usuario}`, (err, results) => {
+
+    //console.log(`UPDATE usuarios SET onboarding_concluido = TRUE WHERE id_usuario = ${id_usuario}`);
+
       if (err) {
         return res.status(500).json({ erro: 'Erro ao concluir onboarding' });
       }
@@ -253,6 +306,16 @@ app.put('/usuario/:id_usuario/onboarding', (req, res) => {
     }
   );
 });
+
+
+// app.get('/alunos', (req, res) => {
+//   connection.query('SELECT * FROM alunos', (err, results) => {
+//     if (err) {
+//       return res.status(500).json({ erro: 'Erro ao buscar alunos'});
+//     }
+//     res.json(results);
+//   });
+// });
 
 
 app.post('/login', (req, res) => {
