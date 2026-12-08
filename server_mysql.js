@@ -78,18 +78,10 @@ connection.query(criarTabelaUsuarios, (err) => {
 
 });
 
-
- // Cadastrar usuário
+// Cadastrar usuário
 app.post('/cadastro', (req, res) => {
     console.log("Chegou no cadastro");
-    const {
-        nome,
-        email,
-        data_nascimento,
-        senha,
-        confirmaSenha,
-        participa_programa_fidelidade
-    } = req.body;
+    const { nome, email, data_nascimento, senha, confirmaSenha, participa_programa_fidelidade } = req.body;
 
     // Validar campos obrigatórios
     if (!nome || !email || !data_nascimento || !senha) {
@@ -237,12 +229,9 @@ app.get('/notificacoes/:id_usuario', (req, res) => {
 app.put('/usuario/:id_usuario/onboarding', (req, res) => {
   const { id_usuario } = req.params;
 
-  //connection.query('UPDATE usuarios SET onboarding_concluido = TRUE WHERE id = ?', [id_usuario], (err, results) => {
-  connection.query(`UPDATE usuarios SET onboarding_concluido = TRUE WHERE id_usuario = ${id_usuario}`, (err, results) => {
-
-    //console.log(`UPDATE usuarios SET onboarding_concluido = TRUE WHERE id_usuario = ${id_usuario}`);
-
-      if (err) {
+connection.query('UPDATE usuarios SET onboarding_concluido = TRUE WHERE id = ?', [id_usuario], (err, results) => {
+      
+    if (err) {
         return res.status(500).json({ erro: 'Erro ao concluir onboarding' });
       }
 
